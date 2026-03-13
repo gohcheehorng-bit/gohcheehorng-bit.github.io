@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotelo Educare | 蝶蛹教育 - 中学毕业生高端升学指南</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+    
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans:['"Noto Sans SC"', 'sans-serif'],
+                        display:['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#111111',
+                            light: '#f4f4f5',
+                            accent: '#4aa452', // Kotelo Green
+                            glow: '#65c96e',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Global Styles & Reset */
+        body {
+            background-color: #050505;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: #f4f4f5;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+        #cursor.hover-active {
+            width: 60px;
+            height: 60px;
+        }
+
+        /* Noise Texture */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Vertical Container Reference Lines */
+        .reference-lines {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 1440px;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+        .line {
+            width: 1px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 1px Border Beam Effect */
+        .beam-card {
+            position: relative;
+            background: #111;
+            border-radius: 24px;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .beam-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent 70%, rgba(74, 164, 82, 0.8) 80%, transparent 100%);
+            animation: rotateBeam 4s linear infinite;
+            z-index: -2;
+        }
+        .beam-card::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            background: #0d0d0d;
+            border-radius: 23px;
+            z-index: -1;
+        }
+        @keyframes rotateBeam {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Text Reveal Wrapper */
+        .reveal-wrapper {
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: top;
+        }
+        .reveal-text {
+            display: inline-block;
+            transform: translateY(110%);
+        }
+
+        /* Image Masking */
+        .img-reveal {
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        }
+
+        /* Utility */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <!-- Global Elements -->
+    <div id="cursor"></div>
+    <div class="noise-overlay"></div>
+    
+    <div class="reference-lines">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+    </div>
+
+    <!-- Navigation (Header retained with all subpage links) -->
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-4 backdrop-blur-xl bg-brand-black/70 border-b border-white/5 transition-all">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            
+            <!-- Kotelo Logo -->
+            <a href="index.html" class="cursor-hover bg-white px-3 py-1.5 rounded-lg shadow-[0_0_15px_rgba(255,255,255,0.1)] hover:shadow-brand-accent/30 transition-all duration-300">
+                <img src="https://storage.googleapis.com/chat-staging-122e.appspot.com/users/9c836881-2292-4116-bbcd-9daff52d43e5/images/f9c8928d-1eb9-40da-b4ee-bf824bf9a202.png" 
+                     alt="Kotelo Educare" 
+                     class="h-7 md:h-9 object-contain">
+            </a>
+            
+            <!-- Future Subpage Links -->
+            <div class="hidden lg:flex gap-8 text-sm font-medium tracking-widest uppercase text-white">
+                <a href="malaysia-pathway.html" class="cursor-hover hover:text-brand-accent transition-colors">大马升学路径</a>
+                <a href="southwest-foundation.html" class="cursor-hover text-brand-accent hover:text-white transition-colors flex items-center gap-1"><iconify-icon icon="solar:star-fall-bold"></iconify-icon> 西南大学预科</a>
+                <a href="international-students.html" class="cursor-hover hover:text-brand-accent transition-colors">国际生升学</a>
+                <a href="core-values.html" class="cursor-hover hover:text-brand-accent transition-colors">核心优势</a>
+            </div>
+
+            <button class="magnetic px-6 py-2.5 bg-white text-black rounded-full font-bold text-sm cursor-hover hover:bg-brand-accent hover:text-white transition-colors duration-300">
+                免费升学评估
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-black/90 via-brand-black/50 to-brand-black z-10"></div>
+            <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?q=80&w=2070&auto=format&fit=crop" 
+                 alt="Kuala Lumpur Skyline" 
+                 class="hero-img w-full h-full object-cover transform scale-110 opacity-60">
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto w-full px-6 flex flex-col justify-center mt-12">
+            <div class="mb-4 overflow-hidden">
+                <span class="font-display text-brand-accent text-sm md:text-base font-bold tracking-[0.2em] uppercase reveal-elem">
+                    [ Kotelo Global Education ]
+                </span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-black leading-[1.1] tracking-tight mb-8">
+                <div class="reveal-wrapper"><span class="reveal-text">破局升学限制，</span></div><br>
+                <div class="reveal-wrapper"><span class="reveal-text">连接全球</span></div>
+                <div class="reveal-wrapper"><span class="reveal-text text-brand-accent">顶尖名校</span></div>
+            </h1>
+            
+            <div class="max-w-xl mb-12 overflow-hidden">
+                <p class="text-lg md:text-xl text-neutral-400 font-light leading-relaxed reveal-elem">
+                    专为马来西亚中学毕业生与国际生打造。提供留马双联课程直通欧美，以及独家「西南大学」官方预科直通车。您的世界级未来，从此启航。
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-6 reveal-elem">
+                <a href="southwest-foundation.html" class="magnetic group relative px-8 py-4 bg-brand-accent text-white rounded-full font-bold text-lg overflow-hidden cursor-hover inline-block">
+                    <span class="relative z-10 flex items-center gap-2">
+                        探索西南大学预科 <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl group-hover:rotate-45 transition-transform"></iconify-icon>
+                    </span>
+                    <div class="absolute inset-0 bg-white text-black transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+                </a>
+                <a href="international-students.html" class="flex items-center gap-2 text-sm text-neutral-400 font-display cursor-hover hover:text-white transition-colors">
+                    <span class="uppercase tracking-widest border-b border-neutral-600 pb-1 hover:border-white">国际生通道</span>
+                    <iconify-icon icon="solar:alt-arrow-right-outline"></iconify-icon>
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 right-10 z-10 font-display text-9xl font-black text-outline opacity-20 pointer-events-none hidden md:block">01</div>
+    </section>
+
+    <!-- Southwest University Foundation Preview Section -->
+    <section class="py-32 relative z-10 px-6 border-b border-white/5 bg-gradient-to-b from-brand-black to-[#0a0f0b]">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="w-full lg:w-1/2 order-2 lg:order-1">
+                    <div class="mb-4 overflow-hidden">
+                        <span class="font-display text-brand-accent text-sm md:text-base font-bold tracking-[0.2em] uppercase reveal-elem">
+                            [ Official Partnership Program ]
+                        </span>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-black tracking-tight mb-6">
+                        <div class="reveal-wrapper"><span class="reveal-text">西南大学直通车</span></div><br>
+                        <div class="reveal-wrapper"><span class="reveal-text text-neutral-500">官方授权预科班</span></div>
+                    </h2>
+                    <p class="text-lg text-neutral-400 font-light leading-relaxed mb-8 obs-reveal">
+                        蝶蛹教育 (Kotelo Educare) 携手中国教育部直属、“双一流”建设重点高校——<strong class="text-white">西南大学 (Southwest University)</strong>，为大马学子量身打造升学预科项目。
+                    </p>
+                    
+                    <ul class="space-y-6 mb-12 obs-reveal">
+                        <li class="flex items-start gap-4 text-neutral-300">
+                            <div class="mt-1 bg-brand-accent/20 p-2 rounded-full">
+                                <iconify-icon icon="solar:diploma-verified-bold-duotone" class="text-xl text-brand-accent"></iconify-icon>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-bold text-lg mb-1">官方合作，免考直升</h4>
+                                <p class="text-neutral-500 text-sm">在马来西亚完成预科学习并考核达标后，直接免去繁琐的统一升学考试，无缝衔接西南大学本科大一。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4 text-neutral-300">
+                            <div class="mt-1 bg-brand-accent/20 p-2 rounded-full">
+                                <iconify-icon icon="solar:buildings-bold-duotone" class="text-xl text-brand-accent"></iconify-icon>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-bold text-lg mb-1">“双一流”顶尖名校</h4>
+                                <p class="text-neutral-500 text-sm">入读百年名校，享有全球顶级的学术资源与师资力量，毕业文凭受国际与马来西亚双重高度认可。</p>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <a href="southwest-foundation.html" class="magnetic inline-flex items-center gap-3 px-8 py-4 border border-brand-accent text-brand-accent rounded-full font-bold text-base hover:bg-brand-accent hover:text-white transition-colors duration-300 cursor-hover">
+                        了解完整预科详情
+                        <iconify-icon icon="solar:arrow-right-linear" class="text-xl"></iconify-icon>
+                    </a>
+                </div>
+                
+                <div class="w-full lg:w-1/2 order-1 lg:order-2">
+                    <div class="beam-card p-2 md:p-3 obs-reveal transform lg:rotate-2 hover:rotate-0 transition-transform duration-700">
+                        <div class="relative rounded-[20px] overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10 pointer-events-none"></div>
+                            <img src="https://images.unsplash.com/photo-1583373834259-46cc92173cb7?auto=format&fit=crop&q=80&w=1000" class="w-full h-[500px] object-cover hover:scale-105 transition-transform duration-1000" alt="Southwest University Representation">
+                            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-3 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10">
+                                <iconify-icon icon="solar:medal-star-bold" class="text-brand-accent text-2xl"></iconify-icon>
+                                <div>
+                                    <div class="text-white font-bold text-sm">Southwest University</div>
+                                    <div class="text-neutral-400 text-xs">Foundation Program</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pathways Section (Malaysia Options Preview) -->
+    <section class="py-32 relative z-10 bg-brand-dark px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl md:text-6xl font-black tracking-tight mb-20 text-center">
+                <div class="reveal-wrapper"><span class="reveal-text">大马本地</span></div>
+                <div class="reveal-wrapper"><span class="reveal-text text-brand-accent">升学路径</span></div>
+            </h2>
+
+            <div class="relative">
+                <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-[1px] bg-white/10 transform md:-translate-x-1/2"></div>
+
+                <!-- Step 1 -->
+                <div class="relative flex flex-col md:flex-row justify-between items-center mb-24 obs-reveal">
+                    <div class="w-full md:w-5/12 pl-12 md:pl-0 md:text-right mb-8 md:mb-0">
+                        <div class="text-brand-accent font-display font-bold text-xl mb-2">Pathway A</div>
+                        <h3 class="text-3xl font-bold mb-4">大学预科直升 (Foundation)</h3>
+                        <p class="text-neutral-400 font-light">针对高二结业或高三毕业生。1年预科课程全英文过渡，成绩合格直升本校大一，最快3年获得本科学位。</p>
+                    </div>
+                    <div class="absolute left-4 md:left-1/2 w-3 h-3 bg-brand-accent rounded-full transform -translate-x-1/2 shadow-[0_0_15px_rgba(74,164,82,0.8)]"></div>
+                    <div class="w-full md:w-5/12 pl-12 md:pl-0">
+                        <div class="rounded-2xl overflow-hidden img-reveal-container">
+                            <img src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover hover:scale-105 transition-transform duration-700" alt="Students studying foundation">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative flex flex-col md:flex-row-reverse justify-between items-center mb-24 obs-reveal">
+                    <div class="w-full md:w-5/12 pl-12 md:pl-0 mb-8 md:mb-0">
+                        <div class="text-brand-accent font-display font-bold text-xl mb-2">Pathway B</div>
+                        <h3 class="text-3xl font-bold mb-4">国际大一 (Diploma)</h3>
+                        <p class="text-neutral-400 font-light">高三毕业且成绩达标者。通过1.5-2年文凭课程，免去预科阶段，完成后直接豁免学分，升入本科大二。</p>
+                    </div>
+                    <div class="absolute left-4 md:left-1/2 w-3 h-3 bg-brand-accent rounded-full transform -translate-x-1/2 shadow-[0_0_15px_rgba(74,164,82,0.8)]"></div>
+                    <div class="w-full md:w-5/12 pl-12 md:pl-0">
+                        <div class="rounded-2xl overflow-hidden img-reveal-container">
+                            <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover hover:scale-105 transition-transform duration-700" alt="University Campus">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- More details Button linking to subpage -->
+            <div class="text-center mt-16 obs-reveal">
+                <a href="malaysia-pathway.html" class="inline-flex items-center gap-2 text-white font-bold uppercase tracking-widest cursor-hover group">
+                    查看所有升学路径 <iconify-icon icon="solar:arrow-right-linear" class="text-brand-accent group-hover:translate-x-2 transition-transform"></iconify-icon>
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-20 left-10 z-0 font-display text-9xl font-black text-outline opacity-20 pointer-events-none hidden md:block">02</div>
+    </section>
+
+    <!-- Core Values Section -->
+    <section class="py-32 relative z-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <h2 class="text-4xl md:text-6xl font-black tracking-tight">
+                    <div class="reveal-wrapper"><span class="reveal-text">为什么选择</span></div><br>
+                    <div class="reveal-wrapper"><span class="reveal-text text-neutral-500">Kotelo 蝶蛹教育？</span></div>
+                </h2>
+                <div class="text-right">
+                    <p class="text-neutral-400 max-w-sm mt-6 md:mt-0 font-light mb-4">
+                        打破传统升学信息差，以最专业的指导获取全球顶尖教育资源。
+                    </p>
+                    <a href="core-values.html" class="inline-flex items-center gap-2 text-brand-accent text-sm font-bold uppercase tracking-widest hover:text-white transition-colors cursor-hover">
+                        了解核心优势细节 <iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="beam-card p-10 cursor-hover group obs-reveal">
+                    <div class="relative z-10">
+                        <iconify-icon icon="solar:route-bold-duotone" class="text-6xl text-brand-accent mb-8 transform group-hover:-translate-y-2 transition-transform duration-500"></iconify-icon>
+                        <h3 class="text-2xl font-bold mb-4">多元名校跳板</h3>
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            无论是通过双联课程直通欧美澳加，还是独家预科对接中国“双一流”名校，为您规划最适合的黄金捷径。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="beam-card p-10 cursor-hover group obs-reveal" style="animation-delay: 0.2s">
+                    <div class="relative z-10">
+                        <iconify-icon icon="solar:wallet-money-bold-duotone" class="text-6xl text-brand-accent mb-8 transform group-hover:-translate-y-2 transition-transform duration-500"></iconify-icon>
+                        <h3 class="text-2xl font-bold mb-4">高性价比规划</h3>
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            精准测算升学成本，不仅有大马本地低成本留学方案，更协助对接海外高校高额奖学金名额。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="beam-card p-10 cursor-hover group obs-reveal" style="animation-delay: 0.4s">
+                    <div class="relative z-10">
+                        <iconify-icon icon="solar:shield-user-bold-duotone" class="text-6xl text-brand-accent mb-8 transform group-hover:-translate-y-2 transition-transform duration-500"></iconify-icon>
+                        <h3 class="text-2xl font-bold mb-4">一站式保姆陪伴</h3>
+                        <p class="text-neutral-400 font-light leading-relaxed">
+                            从精准匹配大学、办理签证、接机住宿，到毕业后的升学与就业指导，提供全程1V1零时差陪伴服务。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute top-20 right-10 z-0 font-display text-9xl font-black text-outline opacity-20 pointer-events-none hidden md:block">03</div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="pt-32 pb-20 relative z-10 px-6 overflow-hidden">
+        <div class="absolute inset-0 bg-brand-accent/5"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-brand-accent/20 rounded-full blur-[120px] pointer-events-none z-0"></div>
+        
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h2 class="text-5xl md:text-7xl font-black mb-8 leading-tight">
+                不要让信息差<br>
+                <span class="text-outline">局限你的未来</span>
+            </h2>
+            <p class="text-xl text-neutral-400 font-light mb-12 max-w-2xl mx-auto">
+                立刻预约资深升学顾问，针对您的背景情况进行1V1免费深度评估，获取专属于您的全球名校直通蓝图。
+            </p>
+            <button class="magnetic inline-flex items-center gap-3 px-10 py-5 bg-white text-black rounded-full font-bold text-lg hover:bg-brand-accent hover:text-white transition-colors duration-300 cursor-hover shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(74,164,82,0.4)]">
+                免费预约评估
+                <iconify-icon icon="solar:arrow-right-up-linear" class="text-2xl"></iconify-icon>
+            </button>
+        </div>
+    </section>
+
+    <!-- Global Partners Marquee (Moved to the end, above footer) -->
+    <section class="py-10 border-y border-white/5 bg-brand-black/50 relative z-10">
+        <div class="flex overflow-hidden group">
+            <div class="flex space-x-16 min-w-full animate-[marquee_20s_linear_infinite] px-8 items-center text-neutral-500">
+                <iconify-icon icon="simple-icons:cambridge" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:oxford" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="solar:library-bold-duotone" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:pearson" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:coursera" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <span class="font-display font-bold text-xl uppercase tracking-widest whitespace-nowrap">Global Recognition</span>
+                <iconify-icon icon="simple-icons:cambridge" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:oxford" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="solar:library-bold-duotone" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:pearson" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:coursera" class="text-4xl hover:text-white transition-colors"></iconify-icon>
+                <span class="font-display font-bold text-xl uppercase tracking-widest whitespace-nowrap">Global Recognition</span>
+            </div>
+        </div>
+        <style>
+            @keyframes marquee {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+            }
+        </style>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-black pt-20 pb-10 px-6 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2">
+                
+                <!-- Footer Kotelo Logo -->
+                <div class="mb-6 inline-block bg-white px-4 py-2.5 rounded-xl">
+                    <img src="https://storage.googleapis.com/chat-staging-122e.appspot.com/users/9c836881-2292-4116-bbcd-9daff52d43e5/images/f9c8928d-1eb9-40da-b4ee-bf824bf9a202.png" 
+                         alt="Kotelo Educare" 
+                         class="h-8 md:h-10 object-contain">
+                </div>
+
+                <p class="text-neutral-500 font-light max-w-sm mb-8">
+                    蝶蛹教育咨询中心 (Kotelo Educare)。大马高端升学服务开创者，西南大学官方合作机构，助力国内外学子通往全球顶尖名校。
+                </p>
+            </div>
+            
+            <!-- Future Subpage Footer Links -->
+            <div>
+                <h4 class="font-bold mb-6 uppercase tracking-wider text-sm">快捷导航 (子网页)</h4>
+                <ul class="space-y-4 text-neutral-500 font-light">
+                    <li><a href="malaysia-pathway.html" class="hover:text-brand-accent transition-colors cursor-hover">大马升学路径</a></li>
+                    <li><a href="southwest-foundation.html" class="hover:text-brand-accent transition-colors cursor-hover text-brand-accent flex items-center gap-1"><iconify-icon icon="solar:star-fall-bold"></iconify-icon> 西南大学预科</a></li>
+                    <li><a href="international-students.html" class="hover:text-brand-accent transition-colors cursor-hover">国际生升学</a></li>
+                    <li><a href="core-values.html" class="hover:text-brand-accent transition-colors cursor-hover">核心优势</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-bold mb-6 uppercase tracking-wider text-sm">联系我们</h4>
+                <ul class="space-y-4 text-neutral-500 font-light">
+                    <li class="flex items-center gap-2"><iconify-icon icon="solar:letter-bold-duotone"></iconify-icon> hello@kotelo.edu.my</li>
+                    <li class="flex items-center gap-2"><iconify-icon icon="solar:phone-bold-duotone"></iconify-icon> +60 12-345-6789</li>
+                    <li class="flex items-center gap-2"><iconify-icon icon="solar:map-point-bold-duotone"></iconify-icon> Kuala Lumpur, Malaysia</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-neutral-600">
+            <p>&copy; 2026 Kotelo Educare. All rights reserved.</p>
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <a href="#" class="hover:text-white transition-colors cursor-hover">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition-colors cursor-hover">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", (event) => {
+            gsap.registerPlugin();
+
+            const cursor = document.getElementById('cursor');
+            const hoverElements = document.querySelectorAll('.cursor-hover, a, button');
+
+            window.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, { 
+                    x: e.clientX, 
+                    y: e.clientY, 
+                    duration: 0.15, 
+                    ease: "power2.out" 
+                });
+            });
+
+            hoverElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover-active'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover-active'));
+            });
+
+            const magneticElements = document.querySelectorAll('.magnetic');
+            
+            magneticElements.forEach(elem => {
+                elem.addEventListener('mousemove', (e) => {
+                    const rect = elem.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    
+                    gsap.to(elem, {
+                        x: x * 0.3,
+                        y: y * 0.3,
+                        duration: 0.4,
+                        ease: "power2.out"
+                    });
+                });
+
+                elem.addEventListener('mouseleave', () => {
+                    gsap.to(elem, {
+                        x: 0,
+                        y: 0,
+                        duration: 0.7,
+                        ease: "elastic.out(1, 0.3)"
+                    });
+                });
+            });
+
+            const heroTl = gsap.timeline();
+            
+            heroTl.to('.hero-img', {
+                scale: 1,
+                opacity: 0.8,
+                duration: 2,
+                ease: "power3.out"
+            }, 0)
+            .fromTo('.reveal-text', 
+                { y: '110%' },
+                { y: '0%', duration: 1, stagger: 0.15, ease: "power4.out" },
+                0.2
+            )
+            .fromTo('.reveal-elem',
+                { y: 30, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power3.out" },
+                0.8
+            );
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const target = entry.target;
+                        
+                        if(target.classList.contains('obs-reveal')) {
+                            gsap.fromTo(target, 
+                                { y: 50, opacity: 0 },
+                                { y: 0, opacity: 1, duration: 1, ease: "power3.out" }
+                            );
+                        }
+
+                        const textReveals = target.querySelectorAll('.reveal-text');
+                        if(textReveals.length > 0) {
+                            gsap.fromTo(textReveals,
+                                { y: '110%' },
+                                { y: '0%', duration: 1, stagger: 0.1, ease: "power4.out" }
+                            );
+                        }
+
+                        const imgContainers = target.querySelectorAll('.img-reveal-container');
+                        if(imgContainers.length > 0) {
+                            gsap.fromTo(imgContainers,
+                                { clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' },
+                                { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', duration: 1.5, ease: "power3.inOut" }
+                            );
+                        }
+
+                        observer.unobserve(target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.obs-reveal, h2').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
